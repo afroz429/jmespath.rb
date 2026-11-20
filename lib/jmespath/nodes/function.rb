@@ -149,16 +149,33 @@ module JMESPath
       def call(args)
         if args.count == 2
           haystack = args[0]
-          needle = Util.as_json(args[1])
+          needle = args[1]
           if haystack.respond_to?(:to_str)
-            haystack.to_str.include?(needle)
+            haystack.to_str.include?(substring(needle))
           elsif haystack.respond_to?(:to_ary)
-            haystack.to_ary.any? { |e| Util.as_json(e) == needle }
+            needle = Util.json_container(needle)
+            haystack.to_ary.any? { |e| Util.json_equal?(e, needle) }
           else
             return maybe_raise Errors::InvalidTypeError, 'contains expects 2nd arg to be a list'
           end
         else
           return maybe_raise Errors::InvalidArityError, 'function contains() expects 2 arguments'
+        end
+      end
+
+      private
+
+      # A list or an object is never a substring. String#include? raises the
+      # same TypeError for an empty one as for a copy of the needle.
+      def substring(needle)
+        if Util::JSON_SCALARS[needle.class]
+          needle
+        elsif needle.respond_to?(:to_ary)
+          []
+        elsif needle.respond_to?(:to_hash)
+          {}
+        else
+          Util.as_json(needle)
         end
       end
     end
