@@ -1,6 +1,8 @@
 Unreleased Changes
 ------------------
 
+* Issue - Compare lists and objects in `==`, `!=` and `contains` without copying them.
+
 1.6.2 (2022-11-25)
 ------------------
 

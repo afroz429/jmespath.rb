@@ -70,6 +70,11 @@ File.open('/path/to/data.json', 'r', encoding:'UTF-8') do |file|
 end
 ```
 
+## Performance
+
+Evaluation time and memory depend on the expression as well as the data. An
+expression can produce a result much larger than its input.
+
 ## Links of Interest
 
 * [Release Notes](https://github.com/trevorrowe/jmespath.rb/releases)

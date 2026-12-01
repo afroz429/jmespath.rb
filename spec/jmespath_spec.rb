@@ -53,5 +53,47 @@ module JMESPath
         expect(JMESPath.search('`2.0` <= `1.0`', {})).to be false
       end
     end
+
+    context 'lists that share elements' do
+      # A list that raises once it is read more often than a comparison needs.
+      let(:list_class) do
+        Class.new do
+          def initialize(items, reads)
+            @items = items
+            @reads = reads
+          end
+
+          def to_ary
+            @reads[0] += 1
+            raise 'list was copied' if @reads[0] > 50
+
+            @items
+          end
+        end
+      end
+
+      let(:reads) { [0] }
+
+      let(:nested) do
+        value = 1
+        10.times { value = list_class.new([value, value], reads) }
+        value
+      end
+
+      it 'compares them without copying them' do
+        data = {
+          'a' => nested,
+          'b' => nested,
+          'c' => list_class.new([nested, nested], reads),
+          'd' => list_class.new([nested, nested], reads)
+        }
+        expect(JMESPath.search('a == b', data)).to be true
+        expect(JMESPath.search('a != b', data)).to be false
+        expect(JMESPath.search('c == d', data)).to be true
+        expect(JMESPath.search('a == `1`', data)).to be false
+        expect(JMESPath.search('[a][?@ == `1`]', data)).to eq([])
+        expect(JMESPath.search('contains([a], b)', data)).to be true
+      end
+    end
   end
 end
